@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#FAF7F2">
 <meta name="robots" content="noindex, nofollow">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%236D8068'/%3E%3Ctext x='90' y='128' font-size='110' text-anchor='middle' fill='%23FAF7F2' font-family='Georgia,serif'%3E%E2%9C%9D%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.json">
 <title>Memory Palace — The Ben Conversation</title>
 <style>
   html { background-color: #FAF7F2; -webkit-text-size-adjust: 100%; }
@@ -448,6 +449,11 @@ document.addEventListener('touchend', e => {
 }, {passive:true});
 
 render();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+}
 </script>
 </body>
 </html>
