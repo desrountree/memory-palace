@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Palace">
+<meta name="theme-color" content="#FAF7F2">
+<meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%236D8068'/%3E%3Ctext x='90' y='128' font-size='110' text-anchor='middle' fill='%23FAF7F2' font-family='Georgia,serif'%3E%E2%9C%9D%3C/text%3E%3C/svg%3E">
+<title>Memory Palace — The Ben Conversation</title>
+<style>
+  html { background-color: #FAF7F2; -webkit-text-size-adjust: 100%; }
+  :root {
+    --cream: #FAF7F2; --cream-warm: #F4EEE3; --cream-deep: #ECE3D3;
+    --ink: #2C2A28; --ink-soft: #5A554F; --ink-faded: #8A857E;
+    --sage: #6D8068; --sage-soft: #DCE3D5; --sage-deep: #4D5C49;
+    --terra: #B86B4D; --terra-soft: #ECD7CC; --terra-deep: #8B4F38;
+    --amber: #D4A547; --amber-soft: #F5E9C8; --rule: #DBD3C4;
+    --serif: Charter, 'Iowan Old Style', Georgia, 'Palatino Linotype', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body { font-family: var(--sans); background: var(--cream); color: var(--ink); font-size: 16px; line-height: 1.5; padding-bottom: 90px; }
+
+  /* Sticky header */
+  header { position: sticky; top: 0; z-index: 50; background: rgba(250,247,242,0.92); backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px); border-bottom: 1px solid var(--rule); padding: calc(env(safe-area-inset-top) + 12px) 18px 12px; }
+  .h-title { font-family: var(--serif); font-size: 21px; font-weight: 600; line-height: 1.1; }
+  .h-sub { font-size: 12px; color: var(--ink-faded); margin-top: 1px; }
+  .modebar { display: flex; gap: 8px; margin-top: 12px; }
+  .modebtn { flex: 1; padding: 9px 6px; font-size: 13px; font-weight: 600; font-family: var(--sans); border: 1px solid var(--rule); background: white; color: var(--ink-soft); border-radius: 9px; cursor: pointer; }
+  .modebtn.active { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+
+  main { padding: 18px; max-width: 720px; margin: 0 auto; }
+
+  /* Intro / stance */
+  .stance { padding: 16px 18px; border-radius: 12px; margin-bottom: 12px; }
+  .stance.his { background: var(--cream-deep); }
+  .stance.yours { background: var(--sage-soft); }
+  .stance .lbl { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; color: var(--ink-soft); margin-bottom: 5px; }
+  .stance h3 { font-family: var(--serif); font-size: 18px; font-weight: 600; margin-bottom: 5px; }
+  .stance p { font-size: 13.5px; color: var(--ink-soft); }
+
+  /* Hub chips */
+  .hub-h { font-family: var(--serif); font-size: 15px; font-weight: 600; color: var(--ink-soft); margin: 22px 0 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(60px,1fr)); gap: 8px; margin-bottom: 8px; }
+  .chip { aspect-ratio: 1; border-radius: 11px; border: none; color: white; font-family: var(--serif); font-size: 22px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; position: relative; }
+  .chip.s { background: var(--sage); }
+  .chip.d { background: var(--terra); }
+  .chip .dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); display: none; }
+  .chip.filled .dot { display: block; }
+  .chips-legend { font-size: 12px; color: var(--ink-faded); display: flex; gap: 16px; margin-bottom: 4px; }
+  .chips-legend span { display: flex; align-items: center; gap: 6px; }
+  .lg-sw { width: 11px; height: 11px; border-radius: 3px; }
+
+  /* Station card */
+  .station { background: white; border-radius: 14px; padding: 22px 20px; margin-bottom: 16px; border-left: 4px solid; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+  .station.strategy { border-left-color: var(--sage); }
+  .station.defence { border-left-color: var(--terra); }
+  .st-top { display: flex; align-items: flex-start; gap: 14px; }
+  .st-num { font-family: var(--serif); font-size: 46px; font-weight: 600; line-height: 0.85; }
+  .strategy .st-num { color: var(--sage); }
+  .defence .st-num { color: var(--terra); }
+  .st-kicker { font-size: 10.5px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; }
+  .strategy .st-kicker { color: var(--sage-deep); }
+  .defence .st-kicker { color: var(--terra-deep); }
+  .st-title { font-family: var(--serif); font-size: 23px; font-weight: 600; line-height: 1.12; margin-top: 3px; }
+
+  /* Editable palace block */
+  .palace { background: var(--cream-warm); border: 1px dashed var(--rule); border-radius: 11px; padding: 14px; margin: 16px 0; }
+  .palace .lbl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; color: var(--ink-soft); margin-bottom: 8px; display: flex; align-items: center; gap: 7px; }
+  .palace .lbl .saved { font-size: 10px; color: var(--sage-deep); opacity: 0; transition: opacity .2s; letter-spacing: 0.04em; text-transform: none; font-weight: 600; }
+  .palace .lbl .saved.show { opacity: 1; }
+  .field { margin-bottom: 10px; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { font-size: 11px; font-weight: 600; color: var(--ink-soft); display: block; margin-bottom: 4px; }
+  .field input, .field textarea { width: 100%; font-family: var(--sans); font-size: 16px; color: var(--ink); background: white; border: 1px solid var(--rule); border-radius: 8px; padding: 10px 12px; resize: vertical; }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--sage); }
+  .field textarea { min-height: 58px; line-height: 1.4; }
+  .field .hint { font-size: 11px; color: var(--ink-faded); font-style: italic; margin-top: 3px; }
+
+  /* Trap / counter */
+  .block { margin-top: 16px; }
+  .block .lbl { font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+  .trap { background: var(--cream-deep); border-radius: 9px; padding: 12px 14px; }
+  .trap .body { font-style: italic; font-size: 14px; }
+  .counter .body { font-size: 14.5px; }
+  .counter strong { font-weight: 700; }
+
+  /* Verse accordion */
+  .verse { border: 1px solid var(--rule); border-left: 3px solid var(--amber); border-radius: 0 9px 9px 0; margin-top: 10px; overflow: hidden; }
+  .verse summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--cream-warm); }
+  .verse summary::-webkit-details-marker { display: none; }
+  .verse .vref { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; color: var(--terra-deep); }
+  .verse .vhint { font-size: 12px; color: var(--ink-faded); font-style: italic; flex: 1; }
+  .verse .caret { font-size: 12px; color: var(--ink-faded); transition: transform .2s; }
+  .verse[open] .caret { transform: rotate(180deg); }
+  .verse .vtext { padding: 4px 16px 16px; font-family: var(--serif); font-size: 16.5px; line-height: 1.55; white-space: pre-wrap; color: var(--ink); }
+
+  /* Killer */
+  .killer { background: var(--ink); color: var(--cream); padding: 16px 18px; border-radius: 11px; margin-top: 16px; }
+  .killer .lbl { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700; color: var(--amber); margin-bottom: 7px; }
+  .killer .body { font-family: var(--serif); font-size: 17.5px; line-height: 1.4; font-style: italic; }
+  .killer .body strong { font-style: normal; font-weight: 600; color: var(--amber-soft); }
+
+  /* Focus mode nav */
+  .focusnav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 60; display: none; align-items: center; gap: 12px; padding: 12px 18px calc(env(safe-area-inset-bottom) + 12px); background: rgba(250,247,242,0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--rule); }
+  body.focus .focusnav { display: flex; }
+  .focusnav button { flex: 0 0 auto; width: 52px; height: 48px; border-radius: 12px; border: 1px solid var(--rule); background: white; font-size: 22px; color: var(--ink); cursor: pointer; }
+  .focusnav button:disabled { opacity: 0.35; }
+  .focusnav .count { flex: 1; text-align: center; font-family: var(--serif); font-size: 16px; font-weight: 600; }
+
+  /* Collapsible info sections */
+  .info { background: var(--cream-deep); border-radius: 12px; margin-top: 14px; overflow: hidden; }
+  .info summary { list-style: none; cursor: pointer; padding: 15px 18px; font-family: var(--serif); font-size: 17px; font-weight: 600; display: flex; justify-content: space-between; }
+  .info summary::-webkit-details-marker { display: none; }
+  .info[open] summary { border-bottom: 1px solid var(--rule); }
+  .info .ibody { padding: 16px 18px; }
+  .step { display: flex; gap: 12px; margin-bottom: 14px; }
+  .step .n { font-family: var(--serif); font-size: 26px; font-weight: 600; color: var(--sage); line-height: 0.9; min-width: 26px; }
+  .step h4 { font-size: 14px; margin-bottom: 2px; }
+  .step p { font-size: 13px; color: var(--ink-soft); }
+  .vlist { display: flex; flex-wrap: wrap; gap: 7px; }
+  .vlist span { font-size: 12.5px; background: white; padding: 6px 11px; border-radius: 20px; color: var(--ink-soft); }
+
+  .tools { display: flex; gap: 10px; margin-top: 14px; }
+  .tools button { flex: 1; padding: 12px; font-size: 13px; font-weight: 600; font-family: var(--sans); border: 1px solid var(--rule); background: white; color: var(--ink-soft); border-radius: 10px; cursor: pointer; }
+  .note { font-size: 12px; color: var(--ink-faded); text-align: center; margin-top: 14px; line-height: 1.5; }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="h-title">The Ben Conversation</div>
+  <div class="h-sub">Memory Palace · 11 stations · edits save on this device</div>
+  <div class="modebar">
+    <button class="modebtn active" id="btnAll" onclick="setMode('all')">All stations</button>
+    <button class="modebtn" id="btnFocus" onclick="setMode('focus')">Walk mode</button>
+  </div>
+</header>
+
+<main>
+  <div id="intro">
+    <div class="stance his">
+      <div class="lbl">His likely position</div>
+      <h3>Reformed Covenant + Amillennial + Preterist-leaning</h3>
+      <p>Church fulfils Israel. AD 70 as the climax of OT prophecy. Land promises spiritualised. Academic, allegorical. Likes being the well-read one.</p>
+    </div>
+    <div class="stance yours">
+      <div class="lbl">Your stance</div>
+      <h3>Historical Premillennialism + Rational Literalism</h3>
+      <p>What Irenaeus and Justin Martyr held before dispensationalism existed. Read the text plainly. Reject the label, defend the narrative. God keeps His promises.</p>
+    </div>
+
+    <div class="hub-h">Jump to a station</div>
+    <div class="chips-legend">
+      <span><span class="lg-sw" style="background:var(--sage)"></span>1–6 Strategy</span>
+      <span><span class="lg-sw" style="background:var(--terra)"></span>7–11 Trap-defence</span>
+      <span><span class="lg-sw" style="background:var(--amber)"></span>= room set</span>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div id="stationList"></div>
+
+  <details class="info">
+    <summary><span>How to walk your palace</span><span>+</span></summary>
+    <div class="ibody">
+      <div class="step"><div class="n">1</div><div><h4>Choose your house</h4><p>One physical space you know cold. The same one every time.</p></div></div>
+      <div class="step"><div class="n">2</div><div><h4>Fix the route</h4><p>Same start, same direction, same order. Eleven stops, one per station.</p></div></div>
+      <div class="step"><div class="n">3</div><div><h4>Encode vividly</h4><p>One image per stop. Weird, oversized, emotional. The weirder, the stickier.</p></div></div>
+      <div class="step"><div class="n">4</div><div><h4>Walk it three nights</h4><p>Night one place, night two rehearse, night three recite eyes closed.</p></div></div>
+    </div>
+  </details>
+
+  <details class="info">
+    <summary><span>Phase 2 · verbatim verse drill</span><span>+</span></summary>
+    <div class="ibody">
+      <p style="font-size:13.5px;color:var(--ink-soft);margin-bottom:12px;">Anki or Memverse, 5 minutes a day. By week two these are locked.</p>
+      <div class="vlist">
+        <span>Genesis 15:12-21</span><span>Ezekiel 37:1-14</span><span>Isaiah 44:28</span><span>Isaiah 45:1-7</span><span>Jeremiah 31:31-34</span><span>Daniel 12:1-3</span><span>Hosea 2:19-20</span><span>Matthew 21:42-44</span><span>Matthew 24:29-31</span><span>Romans 9:6-8</span><span>Romans 11:1-2</span><span>Romans 11:17-24</span><span>Romans 11:25-29</span><span>Galatians 3:15-18</span>
+      </div>
+    </div>
+  </details>
+
+  <details class="info">
+    <summary><span>Backup &amp; restore my edits</span><span>+</span></summary>
+    <div class="ibody">
+      <p style="font-size:13.5px;color:var(--ink-soft);margin-bottom:4px;">Your room names and images save automatically on this device. Export a backup file to keep them safe or move them to another device.</p>
+      <div class="tools">
+        <button onclick="exportData()">↓ Export backup</button>
+        <button onclick="document.getElementById('importFile').click()">↑ Import backup</button>
+        <input type="file" id="importFile" accept="application/json" class="hidden" onchange="importData(this.files[0])">
+      </div>
+      <p class="note">Translation: World English Bible (public domain). Tap "Reset all my edits" only if you want to start over: <a href="#" onclick="resetAll();return false;" style="color:var(--terra-deep);">Reset all my edits</a></p>
+    </div>
+  </details>
+
+  <p class="note">World English Bible (public domain). Want ESV, NASB, NIV or KJV instead? Ask Des's assistant to swap the translation.</p>
+</main>
+
+<div class="focusnav">
+  <button id="prevBtn" onclick="step(-1)">‹</button>
+  <div class="count" id="focusCount">1 / 11</div>
+  <button id="nextBtn" onclick="step(1)">›</button>
+</div>
+
+<script>
+const STORAGE_KEY = 'benPalace_v2';
+
+const stations = [
+  {
+    id:1, layer:'strategy', kicker:'Strategy · Positioning',
+    title:'Disarm the "Dispensationalist" Label',
+    trap:'"You’re a dispensationalist." Ben uses the label to box you into the 19th-century Darby / Scofield system with its rigid charts, so anything you say is dismissed as that system’s baggage.',
+    counter:'Reject the label without conceding the ground. You are not defending Darby or Scofield. You are reading the text through <strong>historical premillennialism</strong>, the view held by the earliest church fathers (Irenaeus, Justin Martyr) more than 1600 years before dispensationalism existed. You simply follow the biblical narrative: God keeps His promises.',
+    verses:[],
+    killer:{label:'Killer line', body:'"I’m not defending classic dispensationalism or rigid charts. I’m reading through <strong>historical premillennialism</strong>, what Irenaeus and Justin Martyr held centuries before Darby was born. The question isn’t which system. It’s whether God keeps the promises He swore to keep."'}
+  },
+  {
+    id:2, layer:'strategy', kicker:'Strategy · The concede-and-flip',
+    title:'Concede 1948 Was Secular. Then Flip It.',
+    trap:'"1948 was just Western political action. Secular Zionism. Not God’s hand." Ben dismisses it as proof modern Israel is not a fulfilment of prophecy.',
+    counter:'Agree with him, fully and disarmingly. Yes, it was largely secular and political, and Israel is currently in unbelief. But the Bible explicitly predicts a <strong>physical, preliminary gathering in unbelief</strong> before the spiritual restoration. Ezekiel 37 sees the dry bones come together physically (sinews, then flesh) <strong>before</strong> the breath of God enters them. 1948 is the bones. The Spirit is still coming.',
+    verses:[{ref:'Ezekiel 37:1-14', hint:'the valley of dry bones', text:`Yahweh’s hand was on me, and he brought me out in Yahweh’s Spirit, and set me down in the middle of the valley; and it was full of bones. He caused me to pass by them all around: and behold, there were very many in the open valley; and behold, they were very dry. He said to me, “Son of man, can these bones live?”
+I answered, “Lord Yahweh, you know.”
+Again he said to me, “Prophesy over these bones, and tell them, ‘You dry bones, hear Yahweh’s word. Thus says the Lord Yahweh to these bones: “Behold, I will cause breath to enter into you, and you will live. I will lay sinews on you, and will bring up flesh on you, and cover you with skin, and put breath in you, and you will live. Then you will know that I am Yahweh.”’”
+So I prophesied as I was commanded. As I prophesied, there was a noise, and behold, there was an earthquake. Then the bones came together, bone to its bone. I saw, and behold, there were sinews on them, and flesh came up, and skin covered them above; but there was no breath in them.
+Then he said to me, “Prophesy to the wind, prophesy, son of man, and tell the wind, ‘Thus says the Lord Yahweh: “Come from the four winds, breath, and breathe on these slain, that they may live.”’”
+So I prophesied as he commanded me, and the breath came into them, and they lived, and stood up on their feet, an exceedingly great army.
+Then he said to me, “Son of man, these bones are the whole house of Israel. Behold, they say, ‘Our bones are dried up, and our hope is lost. We are completely cut off.’ Therefore prophesy, and tell them, ‘Thus says the Lord Yahweh: “Behold, I will open your graves, and cause you to come up out of your graves, my people; and I will bring you into the land of Israel. You will know that I am Yahweh, when I have opened your graves, and caused you to come up out of your graves, my people. I will put my Spirit in you, and you will live. Then I will place you in your own land; and you will know that I, Yahweh, have spoken it and performed it,” says Yahweh.’”`}],
+    killer:{label:'Killer line', body:'"You’re right that 1948 was political and secular. But Ezekiel 37 said the bones come together <strong>before</strong> the breath. We’re watching Stage One of a two-stage prophecy. The Spirit is still future."'}
+  },
+  {
+    id:3, layer:'strategy', kicker:'Strategy · Don’t back down',
+    title:'Double Down on Cyrus',
+    trap:'An eye-roll. "Cyrus? Really?" The implication: God doesn’t work through pagan political action, so the analogy fails.',
+    counter:'Your instinct was correct and historically sound. God repeatedly uses pagan rulers for covenant purposes. He calls the pagan Persian king Cyrus His <strong>"shepherd"</strong> and His <strong>"anointed"</strong> (Hebrew <em>mashiach</em>, "messiah") for issuing a purely political decree to restore Israel to her land.',
+    verses:[
+      {ref:'Isaiah 44:28', hint:'Cyrus, "my shepherd"', text:`Who says of Cyrus, ‘He is my shepherd, and shall perform all my pleasure,’ even saying of Jerusalem, ‘She will be built;’ and of the temple, ‘Your foundation will be laid.’”`},
+      {ref:'Isaiah 45:1-7', hint:'Cyrus, His anointed', text:`Yahweh says to his anointed, to Cyrus, whose right hand I have held, to subdue nations before him, and strip kings of their armor; to open the doors before him, and the gates shall not be shut:
+“I will go before you, and make the rough places smooth. I will break the doors of brass in pieces, and cut apart the bars of iron. I will give you the treasures of darkness, and hidden riches of secret places, that you may know that it is I, Yahweh, who call you by your name, even the God of Israel.
+For Jacob my servant’s sake, and Israel my chosen, I have called you by your name. I have given you a title, though you have not known me.
+I am Yahweh, and there is no one else. Besides me, there is no God. I will strengthen you, though you have not known me; that they may know from the rising of the sun, and from the west, that there is no one besides me. I am Yahweh, and there is no one else.
+I form the light, and create darkness. I make peace, and create calamity. I am Yahweh, who does all these things.`}
+    ],
+    killer:{label:'Killer question', body:'"If God used a pagan Persian king’s <strong>political decree in 538 BC</strong> to restore Israel to her land, why is it so hard to believe He could use Western political action in 1948 to do the same thing? Same God, same pattern."'}
+  },
+  {
+    id:4, layer:'strategy', kicker:'Strategy · Bedrock',
+    title:'Refocus on God’s Character &amp; Genesis 15',
+    trap:'Replacement Theology assumes God cancels unconditional promises because of Israel’s failure. This quietly changes God’s character.',
+    counter:'Bring them back to the covenant itself. When God made the land promise to Abraham, He put Abraham into a deep sleep and walked between the severed animals <strong>alone</strong>. The covenant is unilateral. Israel’s disobedience does not cancel a unilateral promise. If it could, our own New Covenant security is in jeopardy too.',
+    verses:[
+      {ref:'Genesis 15:12-21', hint:'God walks the pieces alone', text:`When the sun was going down, a deep sleep fell on Abram. Now terror and great darkness fell on him.
+He said to Abram, “Know for sure that your offspring will live as foreigners in a land that is not theirs, and will serve them. They will afflict them four hundred years. I will also judge that nation, whom they will serve. Afterward they will come out with great wealth, but you will go to your fathers in peace. You will be buried at a good old age. In the fourth generation they will come here again, for the iniquity of the Amorite is not yet full.”
+It came to pass that, when the sun went down, and it was dark, behold, a smoking furnace, and a flaming torch passed between these pieces.
+In that day Yahweh made a covenant with Abram, saying, “I have given this land to your offspring, from the river of Egypt to the great river, the river Euphrates...”`},
+      {ref:'Romans 11:28-29', hint:'the gifts are irrevocable', text:`Concerning the Good News, they are enemies for your sake. But concerning the election, they are beloved for the fathers’ sake. For the gifts and the calling of God are irrevocable.`}
+    ],
+    killer:{label:'Killer line', body:'"God walked through the pieces <strong>alone</strong> while Abraham slept. That’s unilateral. If Israel’s disobedience can cancel that promise, what stops our disobedience cancelling ours? Romans 11 says the gifts and calling of God are <strong>irrevocable</strong>. That word covers all of us."'}
+  },
+  {
+    id:5, layer:'strategy', kicker:'Strategy · Eschatology',
+    title:'Answer the AD 70 Preterist Claim',
+    trap:'"The Great Tribulation already happened. AD 70, Rome destroyed the temple, prophecy fulfilled." Preterism collapses all future eschatology into past tense.',
+    counter:'Acknowledge AD 70 was horrific and partially prophesied. But it cannot be the <strong>ultimate</strong> fulfilment, because the prophets inextricably link the Great Tribulation with what immediately follows: the bodily resurrection of the dead and the visible return of Christ in the clouds.',
+    verses:[
+      {ref:'Daniel 12:1-3', hint:'tribulation, then resurrection', text:`“At that time Michael will stand up, the great prince who stands for the children of your people; and there will be a time of trouble, such as never was since there was a nation even to that same time. At that time your people will be delivered, everyone who is found written in the book.
+Many of those who sleep in the dust of the earth will awake, some to everlasting life, and some to shame and everlasting contempt.
+Those who are wise will shine as the brightness of the expanse. Those who turn many to righteousness will shine as the stars forever and ever.`},
+      {ref:'Matthew 24:29-31', hint:'the Son of Man comes on the clouds', text:`But immediately after the oppression of those days, the sun will be darkened, the moon will not give its light, the stars will fall from the sky, and the powers of the heavens will be shaken; and then the sign of the Son of Man will appear in the sky. Then all the tribes of the earth will mourn, and they will see the Son of Man coming on the clouds of the sky with power and great glory. He will send out his angels with a great sound of a trumpet, and they will gather together his chosen ones from the four winds, from one end of the sky to the other.`}
+    ],
+    killer:{label:'Killer question', body:'"Daniel 12 says the worst tribulation in history will be <strong>immediately</strong> followed by the resurrection of the dead. If the Great Tribulation was fully fulfilled in AD 70, where was the resurrection of the dead? Doesn’t that force these events to remain future?"'}
+  },
+  {
+    id:6, layer:'strategy', kicker:'Strategy · Pastoral',
+    title:'Confront the Heart Issue',
+    trap:'Laughter at Jews called "dogs," the gleeful retelling of a desecrated statue. Gentile spiritual pride. The exact attitude Paul warned the Romans against.',
+    counter:'Don’t take a combative tone, take a <strong>pastoral, humble</strong> one. Paul tells Gentile believers not to boast against the natural branches, because we stand by faith, not superiority. Israel is a mirror of our own sin. Hosea’s Gomer is the picture: an unfaithful wife pursued by relentless love. If God doesn’t abandon her when she fails, He won’t abandon us when we fail.',
+    verses:[
+      {ref:'Romans 11:17-24', hint:'do not boast over the branches', text:`But if some of the branches were broken off, and you, being a wild olive, were grafted in among them, and became partaker with them of the root and of the richness of the olive tree; don’t boast over the branches. But if you boast, it is not you who support the root, but the root supports you. You will say then, “Branches were broken off, that I might be grafted in.” True; by their unbelief they were broken off, and you stand by your faith. Don’t be conceited, but fear; for if God didn’t spare the natural branches, neither will he spare you.
+See then the goodness and severity of God. Toward those who fell, severity; but toward you, goodness, if you continue in his goodness; otherwise you also will be cut off. They also, if they don’t continue in their unbelief, will be grafted in, for God is able to graft them in again.`},
+      {ref:'Hosea 2:19-20', hint:'I will betroth you to me forever', text:`I will betroth you to me forever. Yes, I will betroth you to me in righteousness, in justice, in loving kindness, and in compassion. I will even betroth you to me in faithfulness; and you shall know Yahweh.`}
+    ],
+    killer:{label:'Killer line', body:'"Israel is a mirror of our own sin, not a target for our pride. To mock the Jewish people is to mock the <strong>vehicle God chose to bring salvation to the world</strong>. Paul warned us about this exact arrogance. We’re grafted in by mercy, not merit."'}
+  },
+  {
+    id:7, layer:'defence', kicker:'Defence · If he quotes Romans 9:6 / Galatians 3',
+    title:'The "True Israel" Argument',
+    trap:'"Not all who are descended from Israel are Israel" (Rom 9:6). "If you belong to Christ, you are Abraham’s descendants" (Gal 3:29). Conclusion: Paul redefined Israel to mean the Church.',
+    counter:'Paul is not saying Gentiles are now Israel. He makes a <strong>narrower</strong> point: <em>within</em> ethnic Israel there has always been a faithful believing remnant, an "Israel within Israel." Ethnicity does not save, faith does, and ethnic Israel still exists alongside that remnant.',
+    verses:[
+      {ref:'Romans 9:6-8', hint:'they are not all Israel', text:`But it is not as though the word of God has come to nothing. For they are not all Israel, that are of Israel. Neither, because they are Abraham’s offspring, are they all children. But, “your offspring will be accounted as from Isaac.” That is, it is not the children of the flesh who are children of God, but the children of the promise are counted as heirs.`},
+      {ref:'Romans 11:28', hint:'enemies, yet beloved', text:`Concerning the Good News, they are enemies for your sake. But concerning the election, they are beloved for the fathers’ sake.`}
+    ],
+    killer:{label:'Killer question', body:'"If Paul redefined ‘Israel’ to mean the Church, how can the Church be ‘enemies of the gospel’? He must still mean ethnic, unbelieving Jews. And he says they are <strong>still beloved and chosen</strong> for the patriarchs’ sake."'}
+  },
+  {
+    id:8, layer:'defence', kicker:'Defence · If he quotes Matthew 21:43',
+    title:'"The Kingdom Taken Away"',
+    trap:'"The kingdom of God will be taken away from you and given to a nation producing its fruit." Punitive supersessionism: God permanently rejected Israel.',
+    counter:'Context matters. Jesus was addressing the <strong>specific corrupt religious leaders</strong> of that generation in the temple, not the entire Jewish race forever. The proof: Paul writes <strong>decades later</strong> and explicitly denies any permanent rejection.',
+    verses:[
+      {ref:'Matthew 21:42-44', hint:'the stone the builders rejected', text:`Jesus said to them, “Did you never read in the Scriptures, ‘The stone which the builders rejected, the same was made the head of the corner. This was from the Lord. It is marvelous in our eyes?’ Therefore I tell you, God’s Kingdom will be taken away from you, and will be given to a nation producing its fruit. He who falls on this stone will be broken to pieces, but on whomever it will fall, it will scatter him as dust.”`},
+      {ref:'Romans 11:1-2', hint:'God has not rejected His people', text:`I ask then, did God reject his people? May it never be! For I also am an Israelite, a descendant of Abraham, of the tribe of Benjamin. God didn’t reject his people, which he foreknew.`}
+    ],
+    killer:{label:'Killer question', body:'"If Jesus permanently rejected Israel forever in Matthew 21, why does Paul say <strong>decades later</strong> in Romans 11: ‘Has God rejected His people? May it never be!’ Paul read Matthew. He didn’t think it meant what your system says it means."'}
+  },
+  {
+    id:9, layer:'defence', kicker:'Defence · If he quotes Hebrews 8',
+    title:'The New Covenant Transfer Argument',
+    trap:'The New Covenant in Jeremiah 31 was promised to "the house of Israel" but Hebrews 8 applies it to the Church. Therefore the Church inherits and Israel is excluded.',
+    counter:'Gentiles are <strong>co-heirs, not replacements</strong>. The Church participates in the spiritual blessings now (we are grafted in). But Gentile inclusion is not Jewish exclusion. Paul explicitly links the <strong>ultimate</strong> fulfilment to the future salvation of national Israel.',
+    verses:[
+      {ref:'Jeremiah 31:31-34', hint:'a new covenant with the house of Israel', text:`“Behold, the days come,” says Yahweh, “that I will make a new covenant with the house of Israel, and with the house of Judah: not according to the covenant that I made with their fathers in the day that I took them by the hand to bring them out of the land of Egypt; which covenant of mine they broke, although I was a husband to them,” says Yahweh.
+“But this is the covenant that I will make with the house of Israel after those days,” says Yahweh: “I will put my law in their inward parts, and I will write it in their heart. I will be their God, and they shall be my people. They will no longer each teach his neighbor, and every man teach his brother, saying, ‘Know Yahweh;’ for they will all know me, from their least to their greatest,” says Yahweh: “for I will forgive their iniquity, and I will remember their sin no more.”`},
+      {ref:'Romans 11:25-27', hint:'all Israel will be saved', text:`For I don’t desire you to be ignorant, brothers, of this mystery, so that you won’t be wise in your own conceits, that a partial hardening has happened to Israel, until the fullness of the Gentiles has come in, and so all Israel will be saved. Even as it is written, “There will come out of Zion the Deliverer, and he will turn away ungodliness from Jacob. This is my covenant with them, when I will take away their sins.”`}
+    ],
+    killer:{label:'Killer question', body:'"If the New Covenant is only for the Church now, why does Paul link its <strong>ultimate fulfilment</strong> to a future moment when ‘all Israel will be saved,’ quoting the same Old Covenant promise of taking away their sins? Doesn’t God still owe Israel a national fulfilment?"'}
+  },
+  {
+    id:10, layer:'defence', kicker:'Defence · If he spiritualises the land',
+    title:'"God Doesn’t Care About Real Estate"',
+    trap:'OT promises about land and a physical kingdom were "types" or "shadows" pointing to spiritual realities in Christ. Jesus fulfilled them, so we don’t need literal dirt in the Middle East.',
+    counter:'Paul himself rules this out. Once a covenant is ratified, <strong>nobody alters it</strong>, not even God. If God promised Abraham literal land forever and then changes "land" to mean "heaven," He is altering the covenant after ratification, which Paul says cannot be done.',
+    verses:[
+      {ref:'Galatians 3:15-18', hint:'no one annuls a ratified covenant', text:`Brothers, speaking of human terms, though it is only a man’s covenant, yet when it has been confirmed, no one makes it void, or adds to it. Now the promises were spoken to Abraham and to his offspring. He doesn’t say, “To descendants,” as of many, but as of one, “To your offspring,” which is Christ.
+Now I say this: A covenant confirmed beforehand by God in Christ, the law, which came four hundred thirty years after, does not annul, so as to make the promise of no effect. For if the inheritance is of the law, it is no more of promise; but God has granted it to Abraham by promise.`}
+    ],
+    killer:{label:'Killer analogy', body:'"If I promise my son a car, then just give him love and tell him I meant it <em>spiritually</em>, I broke my promise. If God alters the literal promises He made to Abraham, <strong>how can we trust the literal promises He makes to us for eternal life</strong>?"'}
+  },
+  {
+    id:11, layer:'defence', kicker:'Defence · AD 70, deeper version',
+    title:'The 1948 Boomerang',
+    trap:'Same AD 70 / preterist claim as Station 5, but if you raise the resurrection link he may say Daniel 12 is also "metaphorical."',
+    counter:'Run the resurrection question again (Station 5). Then add the <strong>logic trap</strong>: if AD 70 was God’s permanent dissolving of the Jewish people, then 1948 means secular Jews <em>defeated</em> God’s sovereign will to keep them in exile. His system forces the absurd conclusion that Israel exists today in defiance of God’s plans. Either his system is wrong, or 1948 should be impossible.',
+    verses:[
+      {ref:'Daniel 12:1-3', hint:'recall: tribulation, then resurrection', text:`“At that time Michael will stand up, the great prince who stands for the children of your people; and there will be a time of trouble, such as never was since there was a nation even to that same time. At that time your people will be delivered, everyone who is found written in the book.
+Many of those who sleep in the dust of the earth will awake, some to everlasting life, and some to shame and everlasting contempt.”`}
+    ],
+    killer:{label:'Killer question', body:'"If AD 70 was God’s <strong>permanent</strong> dissolving of the Jewish people as a covenant nation, what is 1948? Did secular Zionism defeat the sovereign God? Or does Israel’s existence today mean your system needs revisiting?"'}
+  }
+];
+
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch(e) { saved = {}; }
+let mode = 'all';
+let focusIdx = 0;
+
+function getRoom(id){ return (saved[id] && saved[id].room) || ''; }
+function getImage(id){ return (saved[id] && saved[id].image) || ''; }
+
+function saveField(id, field, value, savedEl){
+  if(!saved[id]) saved[id] = {};
+  saved[id][field] = value;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); } catch(e){}
+  if(savedEl){ savedEl.classList.add('show'); clearTimeout(savedEl._t); savedEl._t = setTimeout(()=>savedEl.classList.remove('show'), 1400); }
+  renderChips();
+}
+
+function stationHTML(s){
+  const verses = s.verses.map(v => `
+    <details class="verse">
+      <summary><span class="vref">${v.ref}</span><span class="vhint">${v.hint}</span><span class="caret">▾</span></summary>
+      <div class="vtext">${v.text}</div>
+    </details>`).join('');
+  const versesBlock = s.verses.length ? `<div class="block"><div class="lbl">Full passage${s.verses.length>1?'s':''}</div>${verses}</div>` : '';
+  return `
+  <div class="station ${s.layer}" data-id="${s.id}">
+    <div class="st-top">
+      <div class="st-num">${s.id}</div>
+      <div><div class="st-kicker">${s.kicker}</div><div class="st-title">${s.title}</div></div>
+    </div>
+
+    <div class="palace">
+      <div class="lbl">My palace stop <span class="saved">saved ✓</span></div>
+      <div class="field">
+        <label>Room / location</label>
+        <input type="text" placeholder="e.g. Front door, kitchen, studio" value="${getRoom(s.id).replace(/"/g,'&quot;')}"
+          oninput="saveField(${s.id},'room',this.value, this.closest('.palace').querySelector('.saved'))">
+      </div>
+      <div class="field">
+        <label>My image to anchor it</label>
+        <textarea placeholder="A vivid, weird picture you place here..."
+          oninput="saveField(${s.id},'image',this.value, this.closest('.palace').querySelector('.saved'))">${getImage(s.id)}</textarea>
+        <div class="hint">The weirder and more oversized, the stickier.</div>
+      </div>
+    </div>
+
+    <div class="block trap"><div class="lbl">The trap</div><div class="body">${s.trap}</div></div>
+    <div class="block counter"><div class="lbl">Your counter</div><div class="body">${s.counter}</div></div>
+    ${versesBlock}
+    <div class="killer"><div class="lbl">${s.killer.label}</div><div class="body">${s.killer.body}</div></div>
+  </div>`;
+}
+
+function renderChips(){
+  const c = document.getElementById('chips');
+  c.innerHTML = stations.map((s,i)=>{
+    const filled = getRoom(s.id) || getImage(s.id);
+    return `<button class="chip ${s.layer==='strategy'?'s':'d'} ${filled?'filled':''}" onclick="jumpTo(${i})">${s.id}<span class="dot"></span></button>`;
+  }).join('');
+}
+
+function render(){
+  const list = document.getElementById('stationList');
+  if(mode==='all'){
+    list.innerHTML = stations.map(stationHTML).join('');
+  } else {
+    list.innerHTML = stationHTML(stations[focusIdx]);
+    document.getElementById('focusCount').textContent = `${focusIdx+1} / ${stations.length}`;
+    document.getElementById('prevBtn').disabled = focusIdx===0;
+    document.getElementById('nextBtn').disabled = focusIdx===stations.length-1;
+  }
+  renderChips();
+}
+
+function setMode(m){
+  mode = m;
+  document.body.classList.toggle('focus', m==='focus');
+  document.getElementById('btnAll').classList.toggle('active', m==='all');
+  document.getElementById('btnFocus').classList.toggle('active', m==='focus');
+  document.getElementById('intro').classList.toggle('hidden', m==='focus');
+  render();
+  window.scrollTo(0,0);
+}
+
+function step(d){
+  focusIdx = Math.max(0, Math.min(stations.length-1, focusIdx+d));
+  render(); window.scrollTo(0,0);
+}
+
+function jumpTo(i){
+  focusIdx = i;
+  setMode('focus');
+}
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(saved,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'ben-palace-backup.json'; document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+function importData(file){
+  if(!file) return;
+  const r = new FileReader();
+  r.onload = e => { try { saved = JSON.parse(e.target.result)||{}; localStorage.setItem(STORAGE_KEY, JSON.stringify(saved)); render(); alert('Backup restored.'); } catch(err){ alert('Could not read that backup file.'); } };
+  r.readAsText(file);
+}
+function resetAll(){
+  if(confirm('Erase all your room names and images? This cannot be undone.')){ saved = {}; localStorage.removeItem(STORAGE_KEY); render(); }
+}
+
+// Swipe in focus mode
+let tsX = 0;
+document.addEventListener('touchstart', e => { tsX = e.changedTouches[0].screenX; }, {passive:true});
+document.addEventListener('touchend', e => {
+  if(mode!=='focus') return;
+  const dx = e.changedTouches[0].screenX - tsX;
+  if(Math.abs(dx) > 70){ step(dx<0 ? 1 : -1); }
+}, {passive:true});
+
+render();
+</script>
+</body>
+</html>
